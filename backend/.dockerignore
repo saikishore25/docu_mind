@@ -1,4 +1,11 @@
 node_modules
-dist
+npm-debug.log*
 .env
+.env.*
+!.env.example
+.git
+.gitignore
 uploads
+temp
+dist
+coverage
