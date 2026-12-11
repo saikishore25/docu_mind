@@ -7,7 +7,8 @@ import {
     Upload,
     Send,
 } from 'lucide-react';
-
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import type { FormEvent, RefObject } from 'react';
 import type { DocumentItem, Message } from '@/types';
 
@@ -41,9 +42,8 @@ export default function MainChat({
     );
 
     return (
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main className="flex h-screen min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 
-            {/* Header */}
             <header className="flex items-center justify-between border-b border-line bg-white px-5 py-4 lg:px-8">
                 <div>
                     <h1 className="font-semibold">Document assistant</h1>
@@ -58,9 +58,7 @@ export default function MainChat({
                 </div>
             </header>
 
-            {/* Chat Content */}
-            <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-8 md:px-8">
-
+            <section className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-hidden px-4 py-8 md:px-8">
                 <div className="mb-7">
                     <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand">
                         Your knowledge, connected
@@ -76,7 +74,6 @@ export default function MainChat({
                     </p>
                 </div>
 
-                {/* Empty Document State */}
                 {documents.length === 0 && (
                     <div className="mb-6 rounded-2xl border border-dashed border-line bg-white p-7 text-center">
                         <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-soft text-brand">
@@ -101,7 +98,6 @@ export default function MainChat({
                     </div>
                 )}
 
-                {/* Upload Status */}
                 {uploading && (
                     <div className="mb-4 flex items-center gap-2 rounded-xl bg-white p-3 text-sm text-muted">
                         <LoaderCircle className="animate-spin" size={16} />
@@ -109,14 +105,12 @@ export default function MainChat({
                     </div>
                 )}
 
-                {/* Error */}
                 {error && (
                     <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
                         {error}
                     </p>
                 )}
 
-                {/* Suggested Questions */}
                 {messages.length === 0 && hasReadyDocuments && (
                     <div className="mb-5 grid gap-2 sm:grid-cols-2">
                         {[
@@ -134,27 +128,27 @@ export default function MainChat({
                     </div>
                 )}
 
-                {/* Messages */}
-                <div className="flex-1 space-y-5">
+                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto">
                     {messages.map((message, index) => (
                         <div
                             key={`${message.role}-${index}`}
                             className={`flex ${message.role === 'user'
-                                    ? 'justify-end'
-                                    : 'justify-start'
+                                ? 'justify-end'
+                                : 'justify-start'
                                 }`}
                         >
                             <div
                                 className={`max-w-[92%] rounded-2xl px-4 py-3 ${message.role === 'user'
-                                        ? 'bg-brand text-white'
-                                        : 'border border-line bg-white'
+                                    ? 'bg-brand text-white'
+                                    : 'border border-line bg-white'
                                     }`}
                             >
-                                <p className="whitespace-pre-wrap text-sm leading-7">
-                                    {message.content}
-                                </p>
+                                <div className="prose prose-sm max-w-none dark:prose-invert">
+                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                        {message.content}
+                                    </ReactMarkdown>
+                                </div>
 
-                                {/* Sources */}
                                 {message.sources &&
                                     message.sources.length > 0 && (
                                         <div className="mt-4 border-t border-line pt-3">
@@ -185,7 +179,6 @@ export default function MainChat({
                         </div>
                     ))}
 
-                    {/* Thinking Indicator */}
                     {busy && (
                         <div className="flex items-center gap-2 text-sm text-muted">
                             <LoaderCircle className="animate-spin" size={16} />
@@ -196,7 +189,6 @@ export default function MainChat({
                     <div ref={bottomRef} />
                 </div>
 
-                {/* Message Input */}
                 <form
                     onSubmit={onSubmit}
                     className="sticky bottom-0 mt-6 rounded-2xl border border-line bg-white p-2 shadow-soft"
