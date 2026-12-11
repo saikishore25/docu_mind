@@ -11,8 +11,7 @@ interface RetrievedChunk {
     distance: number;
 }
 
-const noEvidenceAnswer =
-    'I could not find enough relevant information in your uploaded documents to answer that question.';
+const noEvidenceAnswer = 'I could not find enough relevant information in your uploaded documents to answer that question.';
 
 export async function ask(userId: string, question: string) {
     const queryEmbedding = await openai.embeddings.create({
@@ -20,7 +19,7 @@ export async function ask(userId: string, question: string) {
         input: question,
     });
 
-    console.log("Query Embeddings: ", queryEmbedding)
+    // console.log("Query Embeddings: ", queryEmbedding)
     const vector = JSON.stringify(queryEmbedding.data[0].embedding);
 
     const chunks = await prisma.$queryRaw<RetrievedChunk[]>`

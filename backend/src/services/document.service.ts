@@ -4,6 +4,7 @@ import pdf, { type PdfTextItem } from 'pdf-parse';
 import { env } from '../config/env';
 import { openai } from '../config/openai';
 import { prisma } from '../config/prisma';
+import { extractTextWithOCR } from '../utils/ocr';
 
 function splitText(text: string, maxWords = 1_100, overlapWords = 160): string[] {
     const words = text.split(/\s+/).filter(Boolean);
@@ -99,8 +100,22 @@ export async function ingest(
 
     try {
         const buffer = await fs.readFile(file.path);
-        const parsedPdf = await pdf(buffer, { pagerender: renderPdfPage });
-        const pages = (parsedPdf.text ?? '').split('\f');
+
+        const parsedPdf = await pdf(buffer, {
+            pagerender: renderPdfPage,
+        });
+
+        let pages = (parsedPdf.text ?? '')
+            .split('\f')
+            .map((page) => page.trim());
+
+        const hasReadableText = pages.some(
+            (page) => page.length > 30,
+        );
+
+        if (!hasReadableText) {
+            pages = await extractTextWithOCR(file.path);
+        }
         const chunks = pages.flatMap((pageText, pageIndex) =>
             splitText(pageText).map((content) => ({
                 content,
@@ -110,7 +125,7 @@ export async function ingest(
 
         if (chunks.length === 0) {
             throw new Error(
-                'No readable text was found. This PDF may be scanned; OCR is not enabled in this version.',
+                'No readable text could be extracted from this PDF, even after OCR processing.',
             );
         }
 
@@ -153,7 +168,8 @@ export async function ingest(
         }
 
         return readyDocument;
-    } catch (error: unknown) {
+    }
+    catch (error: unknown) {
         const message =
             error instanceof Error ? error.message : 'Document processing failed.';
 
