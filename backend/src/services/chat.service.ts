@@ -49,7 +49,7 @@ export async function ask(userId: string, question: string) {
         })),
     );
 
-    console.log('Configured RAG threshold:', env.RAG_MAX_DISTANCE);
+    // console.log('Configured RAG threshold:', env.RAG_MAX_DISTANCE);
     if (chunks.length === 0) {
         return {
             answer: 'Upload a PDF first so DocuMind has documents to search.',

@@ -6,6 +6,14 @@ import { openai } from '../config/openai';
 import { prisma } from '../config/prisma';
 import { extractTextWithOCR } from '../utils/ocr';
 
+function sanitizeText(text: string): string {
+    return text
+        .replace(/\u0000/g, '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .trim();
+}
+
 function splitText(text: string, maxWords = 1_100, overlapWords = 160): string[] {
     const words = text.split(/\s+/).filter(Boolean);
     const chunks: string[] = [];
@@ -107,18 +115,20 @@ export async function ingest(
 
         let pages = (parsedPdf.text ?? '')
             .split('\f')
-            .map((page) => page.trim());
+            .map((page) => sanitizeText(page));
 
         const hasReadableText = pages.some(
             (page) => page.length > 30,
         );
 
         if (!hasReadableText) {
-            pages = await extractTextWithOCR(file.path);
+            pages = (await extractTextWithOCR(file.path))
+                .map((page) => sanitizeText(page));
         }
+
         const chunks = pages.flatMap((pageText, pageIndex) =>
-            splitText(pageText).map((content) => ({
-                content,
+            splitText(sanitizeText(pageText), 1100, 160).map((content) => ({
+                content: sanitizeText(content),
                 pageNumber: pageIndex + 1,
             })),
         );

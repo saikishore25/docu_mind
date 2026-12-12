@@ -1,6 +1,6 @@
+
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
     ArrowRight,
@@ -9,22 +9,15 @@ import {
     Sparkles,
 } from 'lucide-react';
 import Brand from '@/components/Brand';
-import { useAuth } from '@/context/AuthContext';
 
 export default function HomePage() {
-    const { user, loading } = useAuth();
     const router = useRouter();
-
-    useEffect(() => {
-        if (!loading) {
-            router.replace(user ? '/chat' : '/login');
-        }
-    }, [loading, user, router]);
 
     return (
         <main className="min-h-screen">
             <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
                 <Brand />
+
                 <span className="text-xs text-muted">
                     Private document intelligence
                 </span>
@@ -54,6 +47,16 @@ export default function HomePage() {
                     >
                         Get started <ArrowRight size={17} />
                     </button>
+
+                    <p className="mt-4 text-sm text-muted">
+                        Already have an account?{' '}
+                        <button
+                            onClick={() => router.push('/login')}
+                            className="font-medium text-brand hover:underline"
+                        >
+                            Sign in
+                        </button>
+                    </p>
                 </div>
 
                 <div className="rounded-3xl border border-line bg-white p-6 shadow-soft">
@@ -61,10 +64,16 @@ export default function HomePage() {
                         <div className="rounded-xl bg-soft p-3 text-brand">
                             <FileText />
                         </div>
+
                         <div>
-                            <p className="font-medium">Employee handbook.pdf</p>
-                            <p className="text-xs text-muted">12 pages · Ready to search</p>
+                            <p className="font-medium">
+                                Employee handbook.pdf
+                            </p>
+                            <p className="text-xs text-muted">
+                                12 pages · Ready to search
+                            </p>
                         </div>
+
                         <span className="ml-auto rounded-full bg-soft px-2.5 py-1 text-xs text-brand">
                             Indexed
                         </span>
@@ -82,8 +91,10 @@ export default function HomePage() {
                             Full-time employees receive 18 paid vacation days per calendar
                             year. Unused days may be carried over subject to the policy limit.
                         </p>
+
                         <div className="mt-4 flex items-center gap-2 border-t border-line pt-3 text-xs text-brand">
-                            <LockKeyhole size={13} /> Source: Employee handbook · Page 8
+                            <LockKeyhole size={13} />
+                            Source: Employee handbook · Page 8
                         </div>
                     </div>
                 </div>
