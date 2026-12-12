@@ -57,11 +57,18 @@ export async function ask(userId: string, question: string) {
         };
     }
 
-    if (chunks[0].distance > env.RAG_MAX_DISTANCE) {
-        return { answer: noEvidenceAnswer, sources: [] };
+    const relevantChunks = chunks.filter(
+        (chunk) => Number(chunk.distance) <= env.RAG_MAX_DISTANCE
+    );
+
+    if (relevantChunks.length === 0) {
+        return {
+            answer: noEvidenceAnswer,
+            sources: [],
+        };
     }
 
-    const context = chunks
+    const context = relevantChunks
         .map(
             (chunk, index) =>
                 `[Source ${index + 1}: ${chunk.documentName}, page ${chunk.pageNumber}]\n${chunk.content}`,
@@ -97,7 +104,7 @@ export async function ask(userId: string, question: string) {
 
     return {
         answer: answer || noEvidenceAnswer,
-        sources: chunks.map((chunk, index) => ({
+        sources: relevantChunks.map((chunk, index) => ({
             id: chunk.id,
             documentId: chunk.documentId,
             documentName: chunk.documentName,
