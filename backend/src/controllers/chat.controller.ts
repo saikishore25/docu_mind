@@ -10,7 +10,7 @@ const questionSchema = z.object({
 export async function chat(request: AuthRequest, response: Response) {
     const parsed = questionSchema.safeParse(request.body);
 
-    console.log("Parsed: ", parsed)
+    // console.log("Parsed: ", parsed)
     if (!parsed.success) {
         return response.status(400).json({
             error: 'Enter a question between 2 and 2,000 characters.',
